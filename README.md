@@ -1,4 +1,4 @@
-# LumaGenPy
+# Luma
 
 This project is under development by:
 - Wesam Sanbo
