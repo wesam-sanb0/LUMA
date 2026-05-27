@@ -1,0 +1,26 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+luma/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+
+# Django artifacts
+*.log
+staticfiles/
+media/
+
+# Keep SQLite seed DB tracked for teammate setup
+# (do not add db.sqlite3 to ignore)

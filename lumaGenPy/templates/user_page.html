@@ -112,13 +112,13 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div x-show="activeTab === 'saved'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6" id="saved-topics">
+            <div x-show="activeTab === 'saved'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 items-start" id="saved-topics">
             </div>
 
-            <div x-show="activeTab === 'notes'" class="flex flex-col gap-6 pt-6" id="notes">
+            <div x-show="activeTab === 'notes'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 items-start" id="notes">
             </div>
 
-            <div x-show="activeTab === 'liked'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6" id="likes">
+            <div x-show="activeTab === 'liked'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 items-start" id="likes">
             </div>
         </div>
 
@@ -146,13 +146,17 @@
 <script>
     // --- Data Fetching Functions ---
 
-    // Strips time component: Only shows date.
+    // Shows date and time
     function formatDate(dateString) {
+        if (!dateString) return 'No date';
         const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'No date';
         return date.toLocaleString('en-US', { 
             year: 'numeric', 
             month: 'short', 
-            day: 'numeric'
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
         });
     }
 
@@ -201,26 +205,48 @@
             }
 
             notes.forEach(note => {
-                // Remove time component
                 const formattedDate = formatDate(note.last_edited);
-                const contentForCancel = note.content.replace(/`/g, '\\`');
-
-                container.innerHTML += `
-                <div class="bg-white/70 p-5 rounded-lg shadow-soft border-l-4 border-primary" id="note-${note.note_id}">
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-text-primary font-bold text-lg">📚 ${note.title}</h3>
-                        <div class="flex items-center gap-2">
-                            <span class="text-text-secondary text-xs bg-gray-100 px-2 py-1 rounded">${formattedDate}</span>
-                            <button onclick="editNote(${note.note_id}, '${note.title.replace(/'/g, "\\'")}', \`${contentForCancel}\`)" class="text-blue-500 hover:text-blue-700 p-1" title="Edit">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                
+                const noteCard = document.createElement('div');
+                noteCard.className = 'bg-white/70 p-4 rounded-lg shadow-soft border-l-4 border-primary';
+                noteCard.id = `note-${note.note_id}`;
+                noteCard.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-text-primary font-bold text-base">📚 ${note.title}</h3>
+                        <div class="flex items-center gap-1">
+                            <button data-note-id="${note.note_id}" class="edit-note-btn-${note.note_id} text-blue-500 hover:text-blue-700 hover:bg-blue-50 p-1.5 rounded transition" title="Edit">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             </button>
-                            <button onclick="deleteNote(${note.note_id})" class="text-red-500 hover:text-red-700 p-1" title="Delete">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <button data-note-id="${note.note_id}" class="delete-note-btn-${note.note_id} text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded transition" title="Delete">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </button>
                         </div>
                     </div>
-                    <div class="text-text-primary text-sm leading-relaxed mt-3 whitespace-pre-wrap" id="note-content-${note.note_id}">${note.content}</div>
-                </div>`;
+                    <div id="note-content-${note.note_id}" class="flex flex-col">
+                        <div class="text-text-primary text-sm leading-relaxed mb-3 whitespace-pre-wrap overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">${note.content}</div>
+                        <div class="flex justify-end mt-auto">
+                            <span class="text-text-secondary text-xs bg-gray-100 px-2 py-1 rounded">${formattedDate}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners with proper closure
+                const editBtn = noteCard.querySelector(`.edit-note-btn-${note.note_id}`);
+                const deleteBtn = noteCard.querySelector(`.delete-note-btn-${note.note_id}`);
+                
+                editBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    editNote(note.note_id, note.title, note.content, formattedDate);
+                });
+                
+                deleteBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    deleteNote(note.note_id);
+                });
+                
+                container.appendChild(noteCard);
             });
         } catch (error) {
             console.error('Error fetching notes:', error);
@@ -301,17 +327,30 @@
     }
 
     // Edit note function
-    function editNote(noteId, title, content) {
+    function editNote(noteId, title, content, dateFormatted) {
+        // First, close any other open edits
+        document.querySelectorAll('[id^="edit-textarea-"]').forEach(textarea => {
+            const oldNoteId = textarea.id.replace('edit-textarea-', '');
+            const oldContent = textarea.getAttribute('data-original-content');
+            const oldDate = textarea.getAttribute('data-original-date');
+            if (oldContent) {
+                cancelEdit(oldNoteId, oldContent, oldDate);
+            }
+        });
+        
         const noteContentDiv = document.getElementById(`note-content-${noteId}`);
+        if (!noteContentDiv) return;
+        
+        const escapedContent = content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
         
         // Replace content with textarea
         noteContentDiv.innerHTML = `
-            <textarea id="edit-textarea-${noteId}" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary" rows="6">${content}</textarea>
+            <textarea id="edit-textarea-${noteId}" data-original-content="${escapedContent}" data-original-date="${dateFormatted || ''}" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary" rows="6">${content}</textarea>
             <div class="flex gap-1 mt-2">
                 <button onclick="saveEdit(${noteId})" style="padding: 4px 12px; font-size: 12px; text-align: center;" class="bg-green-500 text-white rounded hover:bg-green-600">
                     Save
                 </button>
-                <button onclick="cancelEdit(${noteId}, \`${content.replace(/`/g, '\\`')}\`)" style="padding: 4px 12px; font-size: 12px; text-align: center;" class="bg-gray-500 text-white rounded hover:bg-gray-600">
+                <button onclick="cancelEdit(${noteId}, \`${content.replace(/`/g, '\\`')}\`, '${dateFormatted || ''}')" style="padding: 4px 12px; font-size: 12px; text-align: center;" class="bg-gray-500 text-white rounded hover:bg-gray-600">
                     Cancel
                 </button>
             </div>
@@ -354,10 +393,15 @@
     }
 
     // Cancel edit
-    function cancelEdit(noteId, originalContent) {
+    function cancelEdit(noteId, originalContent, originalDate) {
         const noteContentDiv = document.getElementById(`note-content-${noteId}`);
-        // Restore the original content within the display div
-        noteContentDiv.innerHTML = originalContent; 
+        // Restore the original content and date
+        noteContentDiv.innerHTML = `
+            <div class="text-text-primary text-sm leading-relaxed mb-3 whitespace-pre-wrap overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">${originalContent}</div>
+            <div class="flex justify-end mt-auto">
+                <span class="text-text-secondary text-xs bg-gray-100 px-2 py-1 rounded">${originalDate || 'No date'}</span>
+            </div>
+        `; 
     }
 
     // Toast notification

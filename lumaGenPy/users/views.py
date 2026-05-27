@@ -8,6 +8,8 @@ from django.contrib.auth.hashers import make_password ,check_password
 from django.db import transaction
 from django.http import JsonResponse, HttpResponseBadRequest
 from django.db import IntegrityError
+from django.utils import timezone
+from django.urls import reverse
 
 
 #**************########################3---------------------arrange ----------------#########################********************
@@ -531,7 +533,7 @@ def signup_view(request):
         if form.is_valid():
             email = form.cleaned_data['email']
             
-            if Students.objects.filter(email)==email:
+            if Students.objects.filter(email=email).exists():
                 messages.error(request, "The email address is already registered. Please log in.")
                 return redirect('signup') # Redirect back to the signup page to show the error
             
@@ -644,6 +646,7 @@ def get_saved_topics(request):
             data.append({
                 'topic_id': topic.topic_id,
                 'title': topic.title,
+                'url': reverse('generated_topic', kwargs={'topic_id': topic.topic_id}),
             })
         except Topic.DoesNotExist:
             continue
@@ -684,6 +687,7 @@ def get_likes(request):
             data.append({
                 'topic_id': topic.topic_id,
                 'title': topic.title,
+                'url': reverse('generated_topic', kwargs={'topic_id': topic.topic_id}),
             })
         except Topic.DoesNotExist:
             continue
@@ -774,7 +778,7 @@ def save_note(request):
                 student=student,
                 topic_title=topic_title,
                 note_content=note_content,
-                
+                creation_date=timezone.now()
             )
             
             return JsonResponse({'status': 'success', 'message': 'Note saved successfully!'})
