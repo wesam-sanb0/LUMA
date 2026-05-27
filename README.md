@@ -40,7 +40,7 @@ These seeded accounts were smoke-tested against the current SQLite database:
 - Student: `noor@email.com` / `spass1`
 - Admin: `haya@luma.com` / `5103`
 
-## Seed database for teammates
+## Seed database 
 
 The SQLite file `lumaGenPy/lumaGenPy/db.sqlite3` can be committed as a small seed database.
 
