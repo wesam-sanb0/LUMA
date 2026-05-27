@@ -69,14 +69,4 @@ The current SQLite setup was smoke-tested for these flows:
 - Admin login and admin pages
 - Saved topics, liked topics, and notes APIs
 
-## Push to another repository
 
-From the repository root:
-
-```
-git add .
-git commit -m "Prepare portable SQLite setup"
-git branch -M main
-git remote add origin https://github.com/<your-user>/<your-repo>.git
-git push -u origin main
-```
