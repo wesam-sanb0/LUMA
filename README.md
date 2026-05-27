@@ -4,7 +4,7 @@ LUMA is a Django-based educational web app that helps students explore computer 
 
 This project was developed as a university group project.
 
-GROUP MEMBERS:
+# GROUP MEMBERS:
 - Wesam Sanbo
 - Ruaa Al-Ghamdi
 - Haya Abusaq
